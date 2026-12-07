@@ -1,0 +1,40 @@
+name: Deploy Worker
+
+# worker/ 有變動推到 main 就自動部署；也可以在 Actions 頁手動按 Run workflow。
+# 需要 repo secrets：CLOUDFLARE_API_TOKEN（Edit Cloudflare Workers 範本）、CLOUDFLARE_ACCOUNT_ID。
+# Worker 原本的 secrets（SECRET、GH_TOKEN）部署時會保留，不用重設。
+on:
+  push:
+    branches: ["main"]
+    paths: ["worker/**", ".github/workflows/deploy-worker.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-worker
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check secrets
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          [ -n "$TOKEN" ] || { echo "::error::還沒設定 secret CLOUDFLARE_API_TOKEN"; exit 1; }
+          [ -n "$ACCOUNT" ] || { echo "::error::還沒設定 secret CLOUDFLARE_ACCOUNT_ID"; exit 1; }
+
+      - name: Deploy with wrangler
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          workingDirectory: worker
+          command: deploy
