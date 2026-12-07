@@ -30,7 +30,11 @@ export default {
 
     const perRepo = await Promise.all(
       repos.map(async (repo) => {
-        const releases = await gh(`/repos/${repo.full_name}/releases?per_page=30`);
+        // GitHub 的 releases 列表不是依發佈時間排序（實測像是依 tag 字串排，v0.9 會排在 v0.11 前面），
+        // 所以多抓一些，自己依 published_at 由新到舊排，最新版才會是 versions[0]。
+        const releases = (await gh(`/repos/${repo.full_name}/releases?per_page=100`))
+          .filter((r) => !r.draft && r.published_at)
+          .sort((a, b) => Date.parse(b.published_at) - Date.parse(a.published_at));
         const versions = [];
         let meta = null, icon = "";
         for (const rel of releases) {
