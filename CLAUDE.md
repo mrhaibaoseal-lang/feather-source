@@ -23,6 +23,13 @@
   專案 repo 必須是 public（Worker 只掃 public repo，macOS Actions 分鐘數也只有 public 免費）。
 - Feather 靠版本號判斷「有更新」：建議 build 號用 `${{ github.run_number }}`（例如 xcodebuild 參數 `CURRENT_PROJECT_VERSION=${{ github.run_number }}`）。
 
+## Bundle ID 規則（避免 App 互相覆蓋）
+- **每個 iOS 專案的 `PRODUCT_BUNDLE_IDENTIFIER` 必須獨一無二**，Widget 用「App ID + `.widget`」。同 ID 的兩個 App 在 Feather 安裝時，後裝的會覆蓋先裝的。
+- **新專案不要複製範本後沿用舊 ID**，也不要直接用憑證的 ID `app.calcite3909.scorpio3556`（起床 App 已佔用）。建議格式：`com.mrhaibaoseal.<專案名>`。
+- 新增專案或複製專案時，先確認沒有撞名：`grep -rn PRODUCT_BUNDLE_IDENTIFIER` 各專案 `project.yml`。
+- 改 ID 後舊 App 會被視為新 App，資料不沿用；改之前先告知使用者。
+- 這張 FlareStore 描述檔是固定 App ID（非 `*`），簽名時換 ID 是否可行要在 Feather 實測。2026-12-09 起 UFC 改用 `app.calcite3909.scorpio3556.ufc` 與起床並存。
+
 ## FlareStore 憑證能力（2026-10-31 建立的 Ad Hoc 描述檔，到期日 2027-10-30）
 來源：使用者提供的 `.mobileprovision` 裡的 Entitlements。換憑證後要重新確認。
 
