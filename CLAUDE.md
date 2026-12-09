@@ -24,7 +24,7 @@
 - Feather 靠版本號判斷「有更新」：建議 build 號用 `${{ github.run_number }}`（例如 xcodebuild 參數 `CURRENT_PROJECT_VERSION=${{ github.run_number }}`）。
 
 ## Bundle ID 規則（避免 App 互相覆蓋）
-- **每個 App 的 Bundle ID 必須獨一無二。** Feather 以 Bundle ID 判斷是不是同一個 App，同 ID 的 App 後裝會覆蓋先裝的（2026-12-09 起床與 UFC 就是這樣互蓋）。
+- **每個 App 的 Bundle ID 必須獨一無二。** iOS 以 Bundle ID 判斷是不是同一個 App，同 ID 的 App 後裝會直接取代先裝的（2026-12-09 起床與 UFC 就是這樣互蓋）。
 - Widget／擴充功能的 ID 必須是「App ID + 後綴」，例如 `<App ID>.widget`，不然簽名或安裝會失敗。
 - **新專案不要複製範本後沿用舊 ID**，也不要用憑證的 ID `app.calcite3909.scorpio3556`（起床 App 已佔用）。新專案用 `com.mrhaibaoseal.<專案名>`。
 - 建立或複製專案時，先對照下表確認沒撞名，並把新 ID 加進表內：
