@@ -24,11 +24,23 @@
 - Feather 靠版本號判斷「有更新」：建議 build 號用 `${{ github.run_number }}`（例如 xcodebuild 參數 `CURRENT_PROJECT_VERSION=${{ github.run_number }}`）。
 
 ## Bundle ID 規則（避免 App 互相覆蓋）
-- **每個 iOS 專案的 `PRODUCT_BUNDLE_IDENTIFIER` 必須獨一無二**，Widget 用「App ID + `.widget`」。同 ID 的兩個 App 在 Feather 安裝時，後裝的會覆蓋先裝的。
-- **新專案不要複製範本後沿用舊 ID**，也不要直接用憑證的 ID `app.calcite3909.scorpio3556`（起床 App 已佔用）。建議格式：`com.mrhaibaoseal.<專案名>`。
-- 新增專案或複製專案時，先確認沒有撞名：`grep -rn PRODUCT_BUNDLE_IDENTIFIER` 各專案 `project.yml`。
-- 改 ID 後舊 App 會被視為新 App，資料不沿用；改之前先告知使用者。
-- 這張 FlareStore 描述檔是固定 App ID（非 `*`），簽名時換 ID 是否可行要在 Feather 實測。2026-12-09 起 UFC 改用 `app.calcite3909.scorpio3556.ufc` 與起床並存。
+- **每個 App 的 Bundle ID 必須獨一無二。** Feather 以 Bundle ID 判斷是不是同一個 App，同 ID 的 App 後裝會覆蓋先裝的（2026-12-09 起床與 UFC 就是這樣互蓋）。
+- Widget／擴充功能的 ID 必須是「App ID + 後綴」，例如 `<App ID>.widget`，不然簽名或安裝會失敗。
+- **新專案不要複製範本後沿用舊 ID**，也不要用憑證的 ID `app.calcite3909.scorpio3556`（起床 App 已佔用）。新專案用 `com.mrhaibaoseal.<專案名>`。
+- 建立或複製專案時，先對照下表確認沒撞名，並把新 ID 加進表內：
+
+| App | Repo | Bundle ID |
+|---|---|---|
+| 起床 | wake-up | `app.calcite3909.scorpio3556` |
+| UFC FightCard | ufc | `app.calcite3909.scorpio3556.ufc` |
+| 練壯 | workout | `com.mrhaibaoseal.workout` |
+| ImbrokeAF | pocket-guardian | `com.mrhaibaoseal.pocketguardian`（Expo，在 `app.json`） |
+| 打工薪水帳 | shift-pay-app | `com.mrhaibaoseal.shiftpay` |
+| LazyTodo | lazy-todo-ios | `com.mrhai.lazytodo` |
+| Octagon Cards | octagon-cards | `com.mrhai.octagoncards` |
+
+- 已上線的 App **不要隨便改 ID**：改了 Feather 會當成新 App，舊 App 的資料不沿用（UserDefaults、檔案都在舊 App 裡）。必要時先告知使用者。
+- 雖然描述檔是固定 App ID（非 `*`），實測 Feather 重簽時可以用不同 Bundle ID，多個 App 可以並存（2026-12-09 實測）。
 
 ## FlareStore 憑證能力（2026-10-31 建立的 Ad Hoc 描述檔，到期日 2027-10-30）
 來源：使用者提供的 `.mobileprovision` 裡的 Entitlements。換憑證後要重新確認。
