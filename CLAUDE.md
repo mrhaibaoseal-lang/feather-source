@@ -23,6 +23,15 @@
   專案 repo 必須是 public（Worker 只掃 public repo，macOS Actions 分鐘數也只有 public 免費）。
 - Feather 靠版本號判斷「有更新」：建議 build 號用 `${{ github.run_number }}`（例如 xcodebuild 參數 `CURRENT_PROJECT_VERSION=${{ github.run_number }}`）。
 
+## 打包加速標準（新專案的 build workflow 一律照做）
+- `concurrency`：`group: ${{ github.workflow }}-${{ github.ref }}`＋`cancel-in-progress: true`，新推送取消還在跑的舊編譯。
+- `paths-ignore`：`**.md`、`docs/**`、`LICENSE` 只改文件時不觸發編譯。
+- 頂層 `env` 設 `HOMEBREW_NO_AUTO_UPDATE`／`HOMEBREW_NO_INSTALL_CLEANUP`／`HOMEBREW_NO_ANALYTICS` 為 `"1"`，`brew install xcodegen` 才不會先更新整個 Homebrew。
+- 每個 job 設 `timeout-minutes`（30–45），卡住不要燒到 6 小時。
+- 重測試（UI 測試）只在合併到 main 或手動時跑；PR 只跑快的單元測試。
+- 發佈一律用本 repo 的 action（內建重試：GitHub API 5xx 時等 5／15／45 秒再試，最多 4 次），不要自己寫 `gh release create`。
+- 不做 DerivedData 快取：發佈用的是乾淨 Release 建置，快取命中率低又可能帶進舊產物。
+
 ## Bundle ID 規則（避免 App 互相覆蓋）
 - **每個 App 的 Bundle ID 必須獨一無二。** iOS 以 Bundle ID 判斷是不是同一個 App，同 ID 的 App 後裝會直接取代先裝的（2026-12-09 起床與 UFC 就是這樣互蓋）。
 - Widget／擴充功能的 ID 必須是「App ID + 後綴」，例如 `<App ID>.widget`，不然簽名或安裝會失敗。
