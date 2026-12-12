@@ -6,3 +6,13 @@ compatibility_date = "2026-11-01"
 GITHUB_USER = "mrhaibaoseal-lang"
 SOURCE_NAME = "老鼠公爵的私人商店"
 DEVELOPER_NAME = "老鼠公爵"
+
+# Bark 推播「XX 可以更新了」：每 5 分鐘看一次各 App 最新版，交給 lazytodo-muse 的 PushHub 推
+# （金鑰只存在 lazytodo-muse，這裡不用設；lazytodo-muse 要先部署 1.4.0 以上，不然這個 Worker 部署會失敗）
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[services]]
+binding = "PUSH"
+service = "lazytodo-muse"
+entrypoint = "PushHub"

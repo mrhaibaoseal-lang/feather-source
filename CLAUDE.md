@@ -77,3 +77,20 @@
 - **CloudKit**：描述檔沒有 `com.apple.developer.icloud-services`，不能用 CloudKit / SwiftData 的 iCloud 同步。
 - Apple Pay（`in-app-payments` 是空陣列）。
 - 除錯（`get-task-allow` = false）。
+
+## 推播：一律用 Bark（2026-12-12 起）
+
+FlareStore 憑證雖有 `aps-environment`，但送推播要開發者帳號的 APNs 金鑰，我們沒有，所以 App 不做自己的遠端推播，改借 Bark App。
+- 金鑰只存在 **lazytodo-muse Worker** 的密鑰 `BARK_KEY`和加密金鑰 `BARK_ENC_KEY`（一律加密，少一個就不推），任何 repo、程式碼、聊天、log 都不能出現。
+- 推播中心在 lazy-todo-ios repo 的 `muse-bridge/src/push.js`：白名單、頻率限制、去重都在那裡。用法見 lazy-todo-ios 的 `HANDOFF.md`「Bark 推播」。
+- **新版本通知**：這個 repo 的 Worker 每 5 分鐘看一次各 App 最新 Release，新的就推「XX 可以更新了」（點了開 Feather）。用本 repo 發佈 action 的 App 自動都有，不用設定。
+- **App 自己的通知**（有 Cloudflare Worker 的 App）：在那個 Worker 的 `wrangler.toml` 加 Service Binding，呼叫 `env.PUSH.notify({ app, title, body, open })`：
+  ```toml
+  [[services]]
+  binding = "PUSH"
+  service = "lazytodo-muse"
+  entrypoint = "PushHub"
+  ```
+  `app` 用 App 的短名（例如 `imbroke`、`shiftpay`、`ufc`），各自有頻率額度。通知長相固定：大標題＝App 名字、頭像＝App 圖示（從這個 Worker 通報的 Release 圖示學來）、`title` 是副標題、每個 App 一個分組。`open` 要點開自己 App 的 URL scheme，先把 App（名字、scheme）加進 push.js 的 `PUSH_APPS`（或 lazytodo-muse 的變數 `PUSH_EXTRA_SCHEMES`）。
+- 跟 Claude／Muse 聊天時，要使用者打開 App 確認或匯入，優先用金魚腦連接器的 `lazytodo_push` 推到手機（Feather、金魚腦收件匣／今天、薪水帳待確認、記帳待確認），聊天裡的 https 連結（`lazytodo_open_link`）當備用。
+- 要在手機上準時響、不靠網路的提醒（鬧鐘、到期），還是用 iPhone 本機通知（UNUserNotificationCenter），不要用 Bark。
