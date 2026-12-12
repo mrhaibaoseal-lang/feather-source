@@ -91,6 +91,6 @@ FlareStore 憑證雖有 `aps-environment`，但送推播要開發者帳號的 AP
   service = "lazytodo-muse"
   entrypoint = "PushHub"
   ```
-  `app` 用 App 的短名（例如 `imbroke`、`shiftpay`、`ufc`），各自有頻率額度。通知長相固定：大標題＝App 名字、頭像＝App 圖示（從這個 Worker 通報的 Release 圖示學來）、`title` 是副標題、每個 App 一個分組。`open` 要點開自己 App 的 URL scheme，先把 scheme 加進 push.js 的 `APP_SCHEMES`（或 lazytodo-muse 的變數 `PUSH_EXTRA_SCHEMES`）。
+  `app` 用 App 的短名（例如 `imbroke`、`shiftpay`、`ufc`），各自有頻率額度。通知長相固定：大標題＝App 名字、頭像＝App 圖示（從這個 Worker 通報的 Release 圖示學來）、`title` 是副標題、每個 App 一個分組。`open` 要點開自己 App 的 URL scheme，先把 App（名字、scheme）加進 push.js 的 `PUSH_APPS`（或 lazytodo-muse 的變數 `PUSH_EXTRA_SCHEMES`）。
 - 跟 Claude／Muse 聊天時，要使用者打開 App 確認或匯入，優先用金魚腦連接器的 `lazytodo_push` 推到手機（Feather、金魚腦收件匣／今天、薪水帳待確認、記帳待確認），聊天裡的 https 連結（`lazytodo_open_link`）當備用。
 - 要在手機上準時響、不靠網路的提醒（鬧鐘、到期），還是用 iPhone 本機通知（UNUserNotificationCenter），不要用 Bark。
