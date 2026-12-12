@@ -34,7 +34,7 @@ export default {
     ctx.waitUntil((async () => {
       const source = await buildSource(env, { withTags: true });
       const latest = source.apps
-        .map((a) => ({ repo: a._repo, tag: a._tag, name: a.name, version: a.version, build: a.versions[0]?.buildVersion, notes: a.versions[0]?.localizedDescription }))
+        .map((a) => ({ repo: a._repo, tag: a._tag, name: a.name, version: a.version, build: a.versions[0]?.buildVersion, notes: a.versions[0]?.localizedDescription, icon: a.iconURL }))
         .filter((a) => a.repo && a.tag);
       if (latest.length) await env.PUSH.releases(latest);
     })());
